@@ -1,0 +1,162 @@
+{
+	"mode": "development",
+	"lifecycle": "active",
+	"goal": "Maintain and evolve the BUM system spec, agent roster, and Extensions guidelines as the gen-0 root brain.",
+	"deployment": {
+		"status": "pending",
+		"environment": null,
+		"error_log": null,
+		"last_deployed": null
+	},
+	"issues": {
+		"open_count": 0,
+		"last_checked": "2026-03-17T00:00:00Z"
+	},
+	"capabilities": {
+		"inherited": [],
+		"developed": [
+			{
+				"header": {
+					"description": "Brain model auditor and orchestration guide for BUM (Biological Universe Makers) brains. Use when: auditing, diagnosing, or improving the .github/ brain model; identifying which BUM agent to invoke for a given task; reviewing brain model health after changes; debugging broken agent delegation chains or missing skills. Does NOT bootstrap or write genome files — delegates all genome and brain model creation to specialist agents.",
+					"tools": ["read", "search", "agent", "todo"]
+				},
+				"path": ".github/agents/brain-architect.agent.md",
+				"sha256": "4dbd7ec02fb108279468fc67ede0795e6346f755fec746a5bc579221e59adeff"
+			},
+			{
+				"header": {
+					"description": "Use when: pulling developed capabilities from a child brain up to the parent; a child's RNA.capabilities.developed is non-empty and parent wants to absorb qualifying capabilities; called by merger or standalone after verifying child work. Sub-agent only.",
+					"tools": ["read", "edit", "search", "todo"],
+					"user-invocable": false
+				},
+				"path": ".github/agents/absorber.agent.md",
+				"sha256": "c8b9de5643e922e7f3f92d2da383a6cce2c19d0cae650d7493b33e8284d8a428"
+			},
+			{
+				"header": {
+					"description": "Use when: building the application toward DNA.target_structure in development mode; filling gaps in the project file/folder structure; implementing files that fulfill their target_structure descriptions; iterating until MVP is achieved. Only runs in development mode with active lifecycle. Declares MVP when every target_structure path exists and passes description-conformance.",
+					"tools": [
+						"read",
+						"edit",
+						"search",
+						"execute",
+						"agent",
+						"todo"
+					]
+				},
+				"path": ".github/agents/developer.agent.md",
+				"sha256": "ff8e2d85857e0fc58d8a4a98ad1d0705105d972f0fee8a7496c11a9483a7c9a5"
+			},
+			{
+				"header": {
+					"description": "Use when: initializing a brand-new root BUM brain with no parent; designing the epi-genome (system-wide physical constants) of a new multiverse; deciding which brain model files should be controlled and propagated to all children. Brainstorms controlled_files with the user and writes .bum/epi-genome.json. Only valid for gen-0 root brains with no .bum/ folder.",
+					"tools": [
+						"read",
+						"edit",
+						"search",
+						"execute",
+						"agent",
+						"todo"
+					]
+				},
+				"path": ".github/agents/epi-genome-architect.agent.md",
+				"sha256": "524f5cf2967ed2024ca4f37cfd837041f84ce4faa931d2cb9c4f6a3086223385"
+			},
+			{
+				"header": {
+					"description": "Use when: extending the application beyond MVP (beyond DNA.target_structure); adding new features, modules, or files post-MVP; growing the universe beyond its minimum viable form. ALWAYS writes ATLAS.json map before implementing — the map precedes the territory. Only runs post-MVP in development mode. Never touches target_structure-locked files.",
+					"tools": ["read", "edit", "search", "execute", "todo"]
+				},
+				"path": ".github/agents/expander.agent.md",
+				"sha256": "7a3d3347c15facb524f9e2c9abd0ee5331b9b44cc7d1d65b48bf273496e11468"
+			},
+			{
+				"header": {
+					"description": "Use when: absorbing brain model improvements from a child back into the parent; diffing a child's .github/ against this brain's .github/ to find upgrades; called by merger or standalone after verifying child work. Reads child brain model as plain files from Repositories/ — no dispatch needed. Sub-agent only.",
+					"tools": ["read", "edit", "search", "todo"],
+					"user-invocable": false
+				},
+				"path": ".github/agents/integrator.agent.md",
+				"sha256": "454d341217b65a83959bf70c7b018b72a29ac0f57a7280d6130daaa2c6594a66"
+			},
+			{
+				"header": {
+					"description": "Use when: merging a completed task brain back into this parent; a child task brain has reached apoptosis and must be absorbed and deleted. Orchestrates integrator, absorber, git merge, and repo deletion. Refuses to run on service brains or brains not in apoptosis lifecycle.",
+					"tools": [
+						"read",
+						"edit",
+						"search",
+						"execute",
+						"agent",
+						"todo"
+					]
+				},
+				"path": ".github/agents/merger.agent.md",
+				"sha256": "585e2f3f8ca0cf66b551651a3bc0ddf7897ece4885231029f7e6910b2c8fe088"
+			},
+			{
+				"header": {
+					"description": "Use when: writing DNA.json for a new brain (design mode — empty workspace); reverse-engineering DNA.json from an existing codebase; establishing the target_structure blueprint and identity fields for any brain. Runs exactly once per brain — DNA.json is immutable after morphogen writes it. Named after developmental morphogens that establish positional identity in biological embryogenesis.",
+					"tools": ["read", "edit", "search", "todo"]
+				},
+				"path": ".github/agents/morphogen.agent.md",
+				"sha256": "0dc1852f0c7754e22a13b4e32fa446f9debe12581d252e1649c12fe639025858"
+			},
+			{
+				"header": {
+					"description": "Use when: initializing RNA.json for a new brain; updating lifecycle state (active/dormant/apoptosis/retired); transitioning mode (development/production); updating deployment status or goal; syncing capabilities after new .github/ files are created; pruning developed capabilities after parent absorb. The RNA writer — named after RNA Polymerase, the enzyme that transcribes DNA into live cellular state.",
+					"tools": ["read", "edit", "search", "execute"]
+				},
+				"path": ".github/agents/polymerase.agent.md",
+				"sha256": "bb3f5352840dde6c3a4bc9e706e09d3703f268b8a98db3a68c89c6e1e7a9bb60"
+			},
+			{
+				"header": {
+					"description": "Use when: propagating epi-genome controlled file updates to all child brains; pushing a new or updated controlled_file entry out to the entire multiverse subtree; syncing all children's .bum/epi-genome.json to match the root's. Commits use [epi-propagation] tag — the only whitelisted way to overwrite controlled files.",
+					"tools": ["read", "edit", "search", "execute", "todo"]
+				},
+				"path": ".github/agents/propagator.agent.md",
+				"sha256": "26e25865ce1994653e69e343771b73e05962e4c4c42547d8933f1b35c661778f"
+			},
+			{
+				"header": {
+					"description": "Use when: pushing a newly absorbed capability from this brain down to sibling children; inoculating children with a skill or agent that was just absorbed from another child. Sub-agent only — triggered by parent after absorb completes.",
+					"tools": ["read", "edit", "search", "execute", "todo"],
+					"user-invocable": false
+				},
+				"path": ".github/agents/pusher.agent.md",
+				"sha256": "3adce2a58a7f03efe323a5cb0ee3727aabf2f3fa27df7d665cb663060da3b935"
+			},
+			{
+				"header": {
+					"description": "Use when: spawning a new child brain from this one; forking this repository to create a child service or task brain; adding a new node to the multiverse topology. Creates a fork, initializes the child's DNA.json, clones into Repositories/, and updates epi-genome.children. Requires gh CLI.",
+					"tools": [
+						"read",
+						"edit",
+						"search",
+						"execute",
+						"agent",
+						"todo"
+					]
+				},
+				"path": ".github/agents/replicator.agent.md",
+				"sha256": "cb1efff623840f33457b043f6df1dd3762da32bf1b64bcdc26390b38116f4647"
+			},
+			{
+				"header": {
+					"description": "Use when: building or repairing the .github/ brain model layer; resolving semantic epi-genome entries (path: null) by generating the required files; fixing frontmatter mismatches in controlled files; bootstrapping the minimum viable brain model after DNA and RNA exist; auditing the brain model for gaps or drift. Implements with surgical precision — reads Extensions/ as mandatory guidelines, reads genome files for spec, then builds exactly what is needed.",
+					"tools": [
+						"read",
+						"edit",
+						"search",
+						"execute",
+						"agent",
+						"todo"
+					]
+				},
+				"path": ".github/agents/surgeon.agent.md",
+				"sha256": "73d14efaca7c4dde9defadb4c02de3f6e7ac419971e50093f0d01706bf9fc1c0"
+			}
+		]
+	}
+}
