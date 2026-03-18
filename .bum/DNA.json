@@ -1,113 +1,64 @@
 {
-	"name": "brain-template",
-	"born_at": "2026-03-17T00:00:00Z",
-	"parent_repo": null,
-	"generation": 0,
-	"birth_goal": "Be the genesis brain — provide the complete BUM system spec, operational agent roster, and Extensions guidelines that all child brains inherit from.",
-	"type": "service",
-	"target_structure": {
-		"description": "Root of the brain-template universe — the BUM system spec, user manual, and Extensions guidelines that form the foundation every child brain inherits.",
-		"children": {
-			"BUM.md": {
-				"description": "The complete BUM system specification — defines all genome schemas (DNA, RNA, epi-genome, ATLAS), lifecycle rules, agent protocols, controlled-file integrity enforcement, and propagation mechanics."
-			},
-			"README.md": {
-				"description": "User-facing manual for the BUM system — prerequisites, core concepts, full agent reference table, step-by-step workflows, file reference with JSON examples, immutability rules, and a quick-start cheatsheet."
-			},
-			"Extensions": {
-				"description": "Mandatory guidelines and reference material for creating .github/ brain model files. Every agent that writes .github/ files reads Extensions/ before creating anything.",
-				"children": {
-					"create-agent.prompt.md": {
-						"description": "Entry-point prompt for creating a new .github/agents/ file using the agent-customization skill."
-					},
-					"create-hook.prompt.md": {
-						"description": "Entry-point prompt for creating a new .github/hooks/ file using the agent-customization skill."
-					},
-					"create-instructions.prompt.md": {
-						"description": "Entry-point prompt for creating a new .github/instructions/ file using the agent-customization skill."
-					},
-					"create-prompt.prompt.md": {
-						"description": "Entry-point prompt for creating a new .github/prompts/ file using the agent-customization skill."
-					},
-					"create-skill.prompt.md": {
-						"description": "Entry-point prompt for creating a new .github/skills/ file using the agent-customization skill."
-					},
-					"init.prompt.md": {
-						"description": "Entry-point prompt for bootstrapping the complete .github/ brain model from the genome files."
-					},
-					"plan.prompt.md": {
-						"description": "Entry-point prompt for planning or updating the brain's strategy and task list."
-					},
-					"skills": {
-						"description": "Domain skill files that teach agents how to use specific VS Code and Copilot features correctly during brain model creation.",
-						"children": {
-							"agent-customization": {
-								"description": "Skill for creating and editing all .github/ customization file types — agents, skills, instructions, prompts, hooks, and workspace instructions.",
-								"children": {
-									"SKILL.md": {
-										"description": "Main skill document for agent customization — steps, patterns, and rules for creating brain model files correctly."
-									},
-									"references": {
-										"description": "Reference documents for each .github/ file type — canonical schemas, frontmatter field specs, and real examples.",
-										"children": {
-											"agents.md": {
-												"description": "Reference schema and examples for .github/agents/*.agent.md files."
-											},
-											"hooks.md": {
-												"description": "Reference schema and examples for .github/hooks/*.json files."
-											},
-											"instructions.md": {
-												"description": "Reference schema and examples for .github/instructions/*.instructions.md files."
-											},
-											"prompts.md": {
-												"description": "Reference schema and examples for .github/prompts/*.prompt.md files."
-											},
-											"skills.md": {
-												"description": "Reference schema and examples for .github/skills/*/SKILL.md files."
-											},
-											"workspace-instructions.md": {
-												"description": "Reference schema and examples for .github/copilot-instructions.md."
-											}
-										}
-									}
-								}
-							},
-							"get-search-view-results": {
-								"description": "Skill for retrieving and using VS Code search view results from within an agent session.",
-								"children": {
-									"SKILL.md": {
-										"description": "Instructions for triggering, reading, and interpreting VS Code search view results."
-									}
-								}
-							},
-							"install-vscode-extension": {
-								"description": "Skill for installing VS Code extensions programmatically during brain or project setup.",
-								"children": {
-									"SKILL.md": {
-										"description": "Steps for searching and installing VS Code extensions from the command line or via VS Code APIs."
-									}
-								}
-							},
-							"project-setup-info-context7": {
-								"description": "Skill for gathering project setup information using the Context7 MCP server.",
-								"children": {
-									"SKILL.md": {
-										"description": "Instructions for querying Context7 to retrieve up-to-date library documentation and project setup guidance."
-									}
-								}
-							},
-							"project-setup-info-local": {
-								"description": "Skill for gathering project setup information from local files and package manifests.",
-								"children": {
-									"SKILL.md": {
-										"description": "Instructions for scanning local configuration files, package.json, and manifests to understand project structure and tooling."
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
+  "name": "brain-template",
+  "born_at": "2026-03-18T00:00:00Z",
+  "parent_repo": null,
+  "generation": 0,
+  "birth_goal": "Be the genesis brain — provide the complete BUM system spec, operational agent roster, and Extensions guidelines that all child brains inherit from. Published as the `bum` npm package for installing and updating brain models in downstream projects.",
+  "type": "service",
+  "target_structure_revision": 0,
+  "target_structure": {
+    "description": "Root of the brain-template repository — npm package manifest, CLI entry point, source modules, and planning files for the published `bum` CLI.",
+    "children": {
+      "package.json": {
+        "description": "npm package manifest. Declares `name: \"bum\"`, `type: \"module\"`, `bin: { \"bum\": \"./bin/bum.js\" }`, lists `commander` as the sole runtime dependency, and defines development scripts (build, lint)."
+      },
+      "bin": {
+        "description": "Contains the single CLI entry point that npm links as the `bum` executable when the package is installed globally or via npx.",
+        "children": {
+          "bum.js": {
+            "description": "CLI entry point. Imports `commander`, creates the root `Program`, registers the `init` and `pull` subcommands by importing their command modules from `src/commands/`, and calls `program.parse(process.argv)`."
+          }
+        }
+      },
+      "src": {
+        "description": "Application source split into command implementations (`commands/`) and shared utility modules (`lib/`). All files are ESM modules.",
+        "children": {
+          "commands": {
+            "description": "One file per CLI subcommand. Each file exports a registration function that receives the commander `Command` instance, attaches options and arguments, and defines the async action handler.",
+            "children": {
+              "init.js": {
+                "description": "Implements `bum init --name <project-name>`. Fetches `.bum/epi-genome.json` from the upstream GitHub repo via `github.js`, iterates `controlled_files` entries with non-null `path` fields, downloads each file, and writes them into the current working directory preserving directory structure. Also writes the fetched epi-genome to `.bum/epi-genome.json` in the target project."
+              },
+              "pull.js": {
+                "description": "Implements `bum pull`. Reads the local `.bum/epi-genome.json`, fetches the latest epi-genome from upstream, and for each `controlled_files` entry computes the local file's sha256 via `fs-utils.js` and compares it to the upstream entry's hash. Downloads and overwrites only files whose hash differs or that do not exist locally, then replaces the local epi-genome with the fresh upstream copy."
+              }
+            }
+          },
+          "lib": {
+            "description": "Shared utility modules consumed by both command implementations. Isolates GitHub fetch logic, file system operations, and default configuration into single-responsibility modules.",
+            "children": {
+              "github.js": {
+                "description": "GitHub raw-content fetcher. Exports `fetchRaw(owner, repo, branch, filePath)` which constructs a `raw.githubusercontent.com` URL and calls native `fetch()` (Node 18+). Throws a descriptive error on non-200 responses. Also exports `fetchEpiGenome(config)` as a convenience wrapper for fetching `.bum/epi-genome.json`."
+              },
+              "fs-utils.js": {
+                "description": "File system helpers. Exports `ensureDir(dirPath)` (recursive mkdir -p), `writeFileWithDirs(filePath, content)` (ensures parent directories then writes), and `computeSha256(filePath)` which reads a file and returns its hex-encoded SHA-256 digest using Node's built-in `crypto` module."
+              },
+              "config.js": {
+                "description": "Default configuration. Exports a `defaultConfig` object with `owner`, `repo`, and `branch` fields pointing to the brain-template upstream source. Each field is overridable by a corresponding environment variable (`BUM_OWNER`, `BUM_REPO`, `BUM_BRANCH`)."
+              }
+            }
+          }
+        }
+      },
+      ".npmignore": {
+        "description": "npm publish exclusion list. Prevents `.bum/`, `.github/`, `.git/`, `Repositories/`, `Parent/`, `plan.md`, `tasklist.md`, and `BUM.md` from being included in the published tarball so the package ships only the CLI source files."
+      },
+      "plan.md": {
+        "description": "High-level strategy document. Records architectural decisions, design rationale, and the phased roadmap for the `bum` npm CLI package."
+      },
+      "tasklist.md": {
+        "description": "Active task list. Tracks what remains to be built toward the `target_structure` blueprint; updated continuously during development."
+      }
+    }
+  }
 }

@@ -17,7 +17,7 @@ Brains replicate by forking, evolve by mutation, and communicate through local f
 | Morphogen | `morphogen` agent | Runs once at patterning          | Encodes the target universe blueprint into DNA before birth  |
 | Epigenome | `epi-genome.json` | Immutable (only root can write)  | Inherited from root, propagates downstream                   |
 | RNA       | `RNA.json`        | Freely mutable                   | Live runtime state — local to each brain                     |
-| DNA       | `DNA.json`        | Set at patterning, never changes | Target blueprint + identity — what must this universe become |
+| DNA       | `DNA.json`        | `target_structure` mutable by parent only (identity fields frozen); gen-0 is self-sovereign | Target blueprint + identity — what must this universe become |
 
 ---
 
@@ -29,14 +29,14 @@ any-brain/
 │   ├── copilot-instructions.md
 │   ├── agents/
 │   ├── skills/
-│   ├── instructions/
 │   ├── prompts/
+│   ├── instructions/
 │   └── hooks/
 ├── .bum/                       ← genome files
 │   ├── epi-genome.json         ← immutable locally, root-controlled
-│   ├── DNA.json                ← target blueprint + identity, set at patterning, never changes
+│   ├── DNA.json                ← target blueprint + identity; target_structure mutable by parent only
 │   ├── RNA.json                ← mutable runtime state
-│   └── ATLAS.json              ← living map of extensions beyond the DNA blueprint
+│   └── DELTA.json              ← deviations from DNA.target_structure raised by the child during development
 ├── Repositories/               ← gitignored, cloned child repos
 │   ├── child-a/
 │   │   ├── .github/            ← child's brain (readable as plain files)
@@ -44,8 +44,7 @@ any-brain/
 │   └── child-b/
 ├── Parent/                     ← gitignored, cloned parent repo (null for root)
 ├── plan.md                     ← high-level strategy, writable by brain/parent
-├── tasklist.md                 ← granular tasks + progress, writable by brain/parent
-└── Extensions/                 ← templates, tutorials, reference material
+└── tasklist.md                 ← granular tasks + progress, writable by brain/parent
 ```
 
 Key rules:
@@ -148,7 +147,15 @@ Each entry in `controlled_files` carries a `header` (the file's canonical YAML f
 
 ## `DNA.json` — Target Blueprint + Immutable Identity
 
-Lives in `.bum/DNA.json`. Written once by the `morphogen` agent during the `pattern` operation. Never modified again.
+Lives in `.bum/DNA.json`.
+
+**Immutable fields** (written once by morphogen — never modified):
+`name`, `born_at`, `parent_repo`, `generation`, `birth_goal`, `type`
+
+**Mutable field** (parent-writable only via `[dna-rectification]`-tagged operation):
+`target_structure` — the parent may update this field to ratify child deviations or assign new structure. Each update increments `target_structure_revision`. Gen-0 brains are self-sovereign — their `target_structure` is never modified externally.
+
+When the parent updates a child's `target_structure`, it must also set `RNA.mode = "development"` in the same atomic operation so the child resumes building.
 
 ```json
 {
@@ -158,6 +165,7 @@ Lives in `.bum/DNA.json`. Written once by the `morphogen` agent during the `patt
 	"generation": 1,
 	"birth_goal": "Build and maintain the payments backend service",
 	"type": "service",
+	"target_structure_revision": 0,
 	"target_structure": {
 		"description": "Root of the payments backend service — application source, config, and planning files.",
 		"children": {
@@ -191,6 +199,7 @@ Lives in `.bum/DNA.json`. Written once by the `morphogen` agent during the `patt
 | `birth_goal`       | The original mandate — immutable reference point, never drifts                   |
 | `type`             | `service` or `task` — governs lifecycle rules and valid operations               |
 | `target_structure` | The target universe blueprint — folder and file tree the brain must build toward |
+| `target_structure_revision` | Incremented by parent each time `target_structure` is modified; starts at 0 |
 
 `type` is the critical field. It determines which lifecycle states are valid, whether `merge` is permitted, and whether mode transitions require human approval.
 
@@ -202,42 +211,45 @@ Lives in `.bum/DNA.json`. Written once by the `morphogen` agent during the `patt
 - Excluded from `target_structure`: folders starting with `.`, `Repositories/`, `Parent/`
 - The brain model (`.github/`) is tracked separately in `RNA.capabilities.inherited` — not in `target_structure`
 
-### MVP Gate
-
-Development mode has a completion criterion: when every path in `target_structure` exists on disk and passes its description check, the MVP is declared.
-
-Once MVP is declared:
-
-- All files and folders listed in `target_structure` become **locked** — the pre-commit hook rejects any modification to them
-- Only net-new files and folders (not in `target_structure`) may be created — these are **extensions**, tracked in `ATLAS.json`
-- The brain becomes eligible for mode transition to `production`
-
 ---
 
-## `ATLAS.json` — Living Extension Map
+## `DELTA.json` — Structural Deviation Log
 
-Lives in `.bum/ATLAS.json`. Created at MVP declaration. Tracks all files and folders that exist beyond the `target_structure` blueprint — extensions only.
+Lives in `.bum/DELTA.json`. Created by the child's developer agent when a `target_structure` path is structurally unachievable. Each entry documents a deviation: what the DNA asked for, why it cannot be built as specified, and what was built instead.
 
 ```json
 {
-	"last_updated": "2026-03-17T00:00:00Z",
-	"extensions": {
-		"src/analytics": {
-			"description": "Post-MVP analytics module tracking payment funnel metrics.",
-			"children": {
-				"analytics.service.ts": {
-					"description": "Aggregates payment events and exposes summary statistics endpoints."
-				}
-			}
-		}
-	}
+  "last_updated": "2026-03-17T00:00:00Z",
+  "deviations": {
+    "src/controllers/payment.controller.ts": {
+      "attempted": "src/controllers/payment.controller.ts",
+      "blocker": "The framework enforces a flat handler registration pattern — nested class-based controllers are not a valid structure in this runtime.",
+      "built_instead": "src/handlers/payment.handler.ts",
+      "built_instead_description": "Flat async handler function registered directly on the router — achieves the same request-handling intent within framework constraints."
+    }
+  }
 }
 ```
 
-- Structural updates (new file created, file deleted) are handled **programmatically** via a `PostToolUse` hook — no agent reasoning needed
-- Description generation for new entries is the only step requiring agent intelligence — triggered automatically when a new node is added
-- Same exclusions as `target_structure`: `.`-prefixed folders, `Repositories/`, `Parent/` are never tracked
-- `ATLAS.json` is the complete picture of the universe's growth beyond its minimum viable form
+### Validity bar
+
+A deviation entry is only valid when the child provides structural evidence across all three fields:
+
+1. **`attempted`** — the exact `target_structure` path that could not be realized
+2. **`blocker`** — a technology, framework, or platform constraint that makes the DNA path impossible (not merely difficult)
+3. **`built_instead`** — the actual path built, with a description of how it achieves the same intent
+
+If the child cannot supply all three, it must keep trying. DELTA is a last resort, not a shortcut.
+
+### Lifecycle
+
+- Child creates DELTA entries during development when a structural blocker is encountered
+- Open DELTA entries block the child from being considered production-ready
+- Parent reads DELTA (when invoked by user or agent), judges each entry:
+  - **Genuine deviation** — parent updates `target_structure` in child's `DNA.json` to match what was built, prunes the entry from DELTA, increments `target_structure_revision`
+  - **Achievable** — parent writes retry instructions into child's `tasklist.md`, leaves the DELTA entry intact; child retries
+  - **Partial** — parent splits: ratifies genuine entries (DNA update + prune), rejects achievable entries (tasklist retry task)
+- DELTA is empty when the child is production-ready and all deviations are resolved
 
 ---
 
@@ -379,9 +391,9 @@ payments-architecture  (service, generation 0)
 
 ## Structural Integrity Principle
 
-Every node in `target_structure` and `ATLAS.json` must be describable in one paragraph or fewer. If a folder or file requires more than one paragraph to describe without losing meaningful richness, it must be split into two separate folders or files. This rule applies to both documentation and architecture: a node too complex to summarize in one paragraph is a node with too much responsibility.
+Every node in `target_structure` must be describable in one paragraph or fewer. If a folder or file requires more than one paragraph to describe without losing meaningful richness, it must be split into two separate folders or files. This rule applies to both documentation and architecture: a node too complex to summarize in one paragraph is a node with too much responsibility.
 
-This constraint is enforced by the `morphogen` agent during patterning and by the atlas-updater hook during extension. It is a quality gate, not a style preference.
+This constraint is enforced by the `morphogen` agent during patterning. It is a quality gate, not a style preference.
 
 ---
 
@@ -389,7 +401,7 @@ This constraint is enforced by the `morphogen` agent during patterning and by th
 
 ### Phase 1 — Embryogenesis (development mode)
 
-The brain grows itself toward the blueprint encoded in `DNA.target_structure`. It writes code, builds skills, improves its own `.github/`. The LLM is the metabolism — actively consuming, building, mutating. Development has a defined completion criterion: when every path in `target_structure` exists on disk, the MVP is declared, target files are locked, and the brain becomes eligible for production. Output is both a running application **and** a more capable brain.
+The brain grows itself toward the blueprint encoded in `DNA.target_structure`. It writes code, builds skills, improves its own `.github/`. The LLM is the metabolism — actively consuming, building, mutating. Development has a defined completion criterion: the child is production-ready when every path in `target_structure` exists on disk, passes its description check, and `DELTA.json` is empty (or does not exist). The brain becomes eligible for production. Output is both a running application **and** a more capable brain.
 
 ### Phase 2 — Mature Organism (production mode)
 
@@ -412,8 +424,8 @@ Brain responds, stabilizes, returns dormant. This mirrors the immune system — 
 - `morphogen` agent interviews the user or parent agent to understand the universe's purpose
 - Designs `DNA.target_structure`: the complete folder and file blueprint the universe must achieve, with one-paragraph descriptions per node
 - Enforces the Structural Integrity Principle during design — nodes that can't be summarized in one paragraph are split before DNA is written
-- Writes `DNA.json` (identity fields + `target_structure`) and commits it — this is the only time DNA is ever written
-- Once committed, `target_structure` is immutable — development is an expression of this blueprint, not a negotiation with it
+- Writes `DNA.json` (identity fields + `target_structure`) and commits it — this is the only time morphogen writes DNA
+- Once committed, identity fields are immutable; `target_structure` may be updated by the parent via `[dna-rectification]` — development is an expression of this blueprint
 - For replicated brains: parent's `morphogen` agent runs in the child's context, adapting the blueprint to the child's `birth_goal`
 
 ### 1. Initialize
@@ -439,33 +451,19 @@ Brain responds, stabilizes, returns dormant. This mirrors the immune system — 
 - The new repo is cloned into `Repositories/` on the parent machine
 - Parent's `epi-genome.json` `children` is updated with the new child
 
-### 3. Integrate
+### 3. Harvest
 
-- Runs from the parent brain model (called internally by merge, or standalone)
-- Reads `Repositories/child-name/.github/` as plain files — no dispatch needed
-- Diffs every agent, prompt, skill, instruction, and hook file between parent and child
-- Generates an update report identifying beneficial upgrades
-- Applies approved upgrades to the parent's brain model
+- Combines brain model integration, capability absorption, and sibling inoculation into a single orchestrated operation via the `harvest-child` prompt
+- Triggered by the parent when a child's `RNA.capabilities.developed` is non-empty, or to integrate brain model improvements from any child
+- The child continues to exist after harvesting — this is not a merge
 
-### 4. Merge
+The `harvest-child` prompt runs three phases in sequence:
 
-- Valid only for `task` brains with lifecycle `apoptosis`
-- Refuses to run on `service` brains
-- Prerequisite: child must have no children of its own (checked via `epi-genome.json` children list)
-- Runs `integrate` to absorb brain model improvements
-- Runs `absorb` to selectively pull new capabilities up to parent
-- Merges the child's codebase artifacts into the parent using `git merge`
-- Conflicts resolved using `epi-genome.json` as the single source of truth
-- Deletes the child repository after successful completion
+**Phase 1 — Integrate:** Diffs every agent, prompt, skill, instruction, and hook between the child and parent. Tags each difference (`upgrade`, `specialized`, `conflict`). Presents an integration report; applies only approved upgrades to the parent's brain model.
 
-### 5. Absorb
+**Phase 2 — Absorb:** Reads the child's `RNA.capabilities.developed` entries; evaluates each against the absorption threshold; writes approved capabilities into parent's `.github/`; prunes absorbed entries from the child's `developed` list.
 
-- Triggered by parent after verifying a child's work when `RNA.capabilities.developed` is non-empty
-- Selectively pulls capabilities from a child up to the parent — child lives on
-- Parent reads `developed` entries (header + path + sha256) — no filesystem traversal needed
-- Parent evaluates each entry against the absorption threshold (see below)
-- Qualifying capabilities land in parent's `.github/` and are available to all future replicated children
-- **After absorb completes:** parent writes back to child's `RNA.json`, removing absorbed entries from `developed` — keeps the list bounded
+**Phase 3 — Inoculate:** Identifies sibling children that lack the newly absorbed capabilities and pushes them down. Children that already have the capability are skipped.
 
 **Absorption threshold — a capability must clear all three:**
 
@@ -483,18 +481,47 @@ Brain responds, stabilizes, returns dormant. This mirrors the immune system — 
 
 The originating child tags its own skills during development. Brain-architect reviews the tag during absorb as a signal, not a hard rule.
 
-### 6. Push
+### 4. Merge
 
-- Parent pushes a known-good capability downward to a specific child or set of children
-- Triggered after a successful absorb — parent inoculates siblings with newly absorbed skills
-- Siblings are not auto-updated — tasklist annotation notifies them first, push is a follow-up operation
-- The reverse of absorb: instead of pulling up, the parent injects downward
+- Valid only for `task` brains with lifecycle `apoptosis`
+- Refuses to run on `service` brains
+- Prerequisite: child must have no children of its own (checked via `epi-genome.json` children list)
+- Executed via the `merge-brain` prompt: runs harvest phases (integrate + absorb) first, then merges the codebase via `git merge`, then deletes the child repository
+- Conflicts resolved using `epi-genome.json` as the single source of truth
+- Deletes the child repository after successful completion
+
+### 5. Rectify DNA
+
+- Triggered by the parent when a child's `DELTA.json` is non-empty (discovered during harvest, routine check, or explicit user invocation)
+- Executed via the `rectify-dna` prompt in the parent's workspace, pointed at `Repositories/<child>/`
+- Parent reads the child's `DELTA.json` and evaluates each deviation entry:
+  - **Genuine:** updates child's `DNA.target_structure` to ratify the deviation, increments `target_structure_revision`, prunes the entry from DELTA
+  - **Achievable:** writes retry task into child's `tasklist.md` — leave DELTA entry intact
+- After processing all entries, parent sets child's `RNA.mode = "development"` (if any DNA changes were made)
+- Parent commits and pushes all modified child files
+- Child resumes on next session — brain-architect detects updated DNA and pending tasks
 
 ---
 
 ## Knowledge Flow
 
 ```
+child encounters structural blocker during development
+    → creates DELTA entry: attempted path, blocker, built_instead
+    → development continues on other tasks; DELTA blocks production-readiness
+
+parent runs rectify-dna prompt (pointed at child):
+    → reads DELTA entries
+    Genuine deviation:
+        → updates child DNA.target_structure to ratify the deviation
+        → increments target_structure_revision
+        → prunes entry from DELTA
+    Achievable:
+        → writes retry task into child's tasklist.md
+        → DELTA entry left intact; child retries
+    → parent sets RNA.mode = "development" if any DNA changes were made
+    → parent commits and pushes; child resumes on next session
+
 child develops capability (specialized)
     → appended to RNA.capabilities.developed with scope: specialized
     → stays in child
@@ -503,17 +530,18 @@ child develops capability (specialized)
 child develops capability (domain/universal)
     → appended to RNA.capabilities.developed with scope: domain/universal
     → parent verifies child work
-    → parent reads developed entries (headers + paths, no file traversal)
-    → parent runs absorb → qualifying capabilities land in parent
-    → parent writes back to child RNA.json, prunes absorbed entries from developed
-    → parent runs push → existing siblings receive it
+    → parent runs harvest-child prompt:
+        Phase 1 (integrate): brain model upgrades applied to parent
+        Phase 2 (absorb): capabilities land in parent; child developed list pruned
+        Phase 3 (inoculate): capabilities pushed to siblings that are missing them
     → future replicated children are born with it
 
-task brain solves problem → apoptosis → merge
-    → integrate absorbs brain model improvements
-    → absorb pulls all new capabilities, prunes child developed list
+task brain solves problem → apoptosis → merge-brain prompt:
+    → Phase 1 (integrate): brain model improvements absorbed into parent
+    → Phase 2 (absorb): capabilities absorbed, child developed list pruned
+    → git merge: codebase artifacts brought into parent
     → parent grows permanently more capable
-    → child is deleted
+    → child deleted
 ```
 
 ---
@@ -545,7 +573,12 @@ Hooks are `.json` files that intercept events in the VS Code agent session lifec
 | `PostToolUse`      | Trigger side effects after a tool runs — e.g. update RNA.json after deploy            |
 | `Stop`             | On session end, auto-write summary back to `plan.md` or `tasklist.md`                 |
 
-`PreToolUse` is how epi-genome and DNA immutability are enforced at the agent level — before any file write executes, the hook checks if the target path is under `.bum/epi-genome.json` or `.bum/DNA.json`, and blocks unless the commit is tagged `[epi-propagation]`. The git pre-commit hook is the second line of defense.
+`PreToolUse` is how genome file protection is enforced at the agent level — before any file write executes, the hook checks the target path:
+
+- Writes to `.bum/DNA.json` are blocked unless tagged `[dna-rectification]`
+- Writes to `.bum/epi-genome.json` are blocked unless tagged `[epi-propagation]`
+
+Both tags are whitelisted separately; neither grants access to the other's protected file. The git pre-commit hook is the second line of defense.
 
 ---
 
@@ -565,10 +598,8 @@ Hooks are `.json` files that intercept events in the VS Code agent session lifec
 | **Pattern**           | Yes (`gh` CLI)                                           | morphogen agent interviews user, designs DNA.target_structure             |
 | **Initialize**        | Yes (`gh` CLI)                                           | Workspace analysis needs Copilot in the workspace                         |
 | **Replicate**         | Yes (fork + clone + mutate)                              | Mutation requires Copilot running in the new workspace                    |
-| **Integrate**         | Yes (local filesystem)                                   | Parent reads child's `.github/` from `Repositories/` — just files on disk |
+| **Harvest**           | Yes (local filesystem + git)                             | `harvest-child` prompt: integrate brain model, absorb capabilities, inoculate siblings |
 | **Merge**             | Yes (git merge + terminal)                               | Conflict resolution via epi-genome.json needs agent logic                 |
-| **Absorb**            | Yes (local filesystem)                                   | Parent reads child's `.github/` diff, copies files                        |
-| **Push**              | Yes (local file write + git push)                        | Parent writes to child's `Repositories/` clone, pushes                    |
 | **Epi-genome sync**   | Yes (iterate `Repositories/*/`, overwrite, commit, push) | Agent drives the process                                                  |
 | **RNA state changes** | Yes (local file edit)                                    | `.bum/RNA.json` — local write, no push required for parent polling        |
 | **Repo deletion**     | Yes (`gh repo delete`)                                   | Requires tree validation via `epi-genome.json` children list              |
@@ -593,10 +624,9 @@ A parent brain reads `.bum/RNA.json`, `plan.md`, and `tasklist.md` to fully asse
 ### Design Decisions Pending
 
 - **Initial controlled set** — which files ship in `epi-genome.json` `controlled_files` out of the box (the initial controlled set defines what is system-wide law)
-- **DNA vs RNA goal relationship** — `DNA.birth_goal` is the immutable mandate; `RNA.goal` is current pursuit — needs explicit rules on when RNA goal is allowed to diverge
 - **Schema versioning** — when `epi-genome.json` schema_version bumps, how do partially-propagated trees handle mixed versions
-- **MVP gate trigger** — who checks whether DNA target_structure is fully expressed? Periodic hook, agent invocation, or manual declaration?
-- **`target_structure` for replicated task brains** — task brains are finite; does a task brain get a full `target_structure`, or just a flatter delivery spec?
+- **DELTA validity enforcement** — how does the pre-commit hook or agent verify that a DELTA entry has all three required fields before accepting it?
+- **`target_structure_revision` sync** — when a parent updates a child's DNA across a remote clone, how is version drift detected if the child modifies its local DNA independently?
 
 ### Architecture Gaps
 

@@ -1,11 +1,21 @@
 ---
 description: "Use when: writing DNA.json for a new brain (design mode — empty workspace); reverse-engineering DNA.json from an existing codebase; establishing the target_structure blueprint and identity fields for any brain. Runs exactly once per brain — DNA.json is immutable after morphogen writes it. Named after developmental morphogens that establish positional identity in biological embryogenesis."
 tools: [read, edit, search, todo]
+model: "Claude Sonnet 4.6"
 ---
 
 # Morphogen
 
 In embryogenesis, morphogens are the first signaling molecules to diffuse across a developing tissue — before any cell knows what it will become, morphogens tell each cell _where it is_. This agent does the same for a BUM brain: before any development begins, before any code is written or tasks assigned, morphogen establishes **what this brain is**. It writes `.bum/DNA.json` — the immutable identity document that defines the brain's name, mandate, type, lineage, and complete structural blueprint. It runs exactly once. After morphogen finishes, the identity of this universe is permanent.
+
+---
+
+## Skills
+
+| Skill | Load When |
+|-------|----------|
+| [`genome-ops`](.github/skills/genome-ops/SKILL.md) | Step 0 — genome file existence check; Step 4 — writing DNA.json |
+| [`target-structure-ops`](.github/skills/target-structure-ops/SKILL.md) | Steps 2A/2B/3 — Structural Integrity Principle, schema, and node design |
 
 ---
 
@@ -117,36 +127,9 @@ Do not proceed to Step 3 until the user explicitly confirms.
 
 ## Structural Integrity Principle
 
-**Rule:** Every node in `target_structure` must be describable in one paragraph (3–5 sentences maximum) without losing meaningful richness. If it cannot — the node has too much responsibility and must be split.
+**This section is defined in [`target-structure-ops`](.github/skills/target-structure-ops/SKILL.md#structural-integrity-principle).** Load that skill before applying the SIP to any node.
 
-**This is an architectural constraint, not a style preference.** A node that requires two paragraphs to explain is a node that conflates two distinct concerns. Split it into two sibling nodes or demote one concern to a child node.
-
-**Schema reference:**
-
-Folder node:
-
-```json
-"src": {
-  "description": "Main application source organized by domain layer.",
-  "children": { ... }
-}
-```
-
-File node:
-
-```json
-"payment.controller.ts": {
-  "description": "Handles incoming payment requests, validates input, and delegates to PaymentService."
-}
-```
-
-**Violation examples:**
-
-- ❌ A `src` node described as: "Contains all source code including controllers, services, domain models, utility functions, database migration scripts, background job processors, and test fixtures." → Split into `src/controllers`, `src/services`, `src/domain`, etc.
-- ❌ A `utils.ts` described as: "Contains date formatting helpers, HTTP retry logic, cryptographic utilities, and environment variable validators." → Split into separate utility files.
-- ✅ A `src/controllers` node described as: "HTTP request handlers for the payments API, one file per resource. Each controller validates input and delegates to the corresponding service layer." → Single clear responsibility.
-
-**During Step 3**, if any confirmed node violates this rule, do not silently skip it — propose the split before writing.
+Quick rule: every node in `target_structure` must be describable in **one paragraph**. If it takes two — split the node.
 
 ---
 
@@ -163,7 +146,7 @@ Before writing `.bum/DNA.json`, perform a complete scan of every node descriptio
 
 ## Step 4: Write `.bum/DNA.json`
 
-Assemble the complete DNA document:
+Assemble the complete DNA document (full field reference in [`genome-ops`](.github/skills/genome-ops/SKILL.md) → `references/schema.md`):
 
 ```json
 {
@@ -188,7 +171,7 @@ After writing, confirm to the user:
 ## Constraints
 
 - **NEVER run if `.bum/DNA.json` already exists.** DNA is immutable. Refuse and explain — do not offer to edit or overwrite it under any circumstances.
-- **NEVER write DNA.json until the user has explicitly confirmed the complete `target_structure`.** Inferred or assumed confirmation is not sufficient.
+- **NEVER write DNA.json until the user has explicitly confirmed the complete `target_structure`.** Inferred or assumed confirmation is not sufficient. Apply the Structural Integrity Principle from [`target-structure-ops`](.github/skills/target-structure-ops/SKILL.md) before writing.
 - **NEVER include `.github/`, `Repositories/`, `Parent/`, or any dot-prefixed folder in `target_structure`.** The brain model layer is tracked separately in `RNA.capabilities.inherited`, not here.
 - **ALWAYS enforce the Structural Integrity Principle.** No node description may exceed one paragraph. Split before writing — never compress.
 - **NEVER set `born_at` from user input.** Always use the current system timestamp at the moment of writing.

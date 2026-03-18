@@ -25,7 +25,7 @@ This repo is the **brain-template** — the gen-0 root from which all other brai
 | **DNA**              | `.bum/DNA.json` — immutable identity + folder/file blueprint. Written once, never changed.             |
 | **RNA**              | `.bum/RNA.json` — live runtime state: mode, lifecycle, goal, deployment, capabilities                  |
 | **Epi-genome**       | `.bum/epi-genome.json` — system-wide physical constants propagated to all children. Immutable locally. |
-| **ATLAS**            | `.bum/ATLAS.json` — living map of all extensions built beyond the DNA blueprint (post-MVP)             |
+| **DELTA**            | `.bum/DELTA.json` — deviation log raised by the child when a `target_structure` path is structurally unachievable; parent reviews and ratifies genuine deviations via `rectify-dna` |
 | **Controlled files** | Brain model files in `.github/` that are system-wide law — every child inherits them identically       |
 
 ---
@@ -53,8 +53,8 @@ Every operation in BUM is handled by a named agent. Invoke them in VS Code Copil
 
 | Agent        | When to use                                                                                     |
 | ------------ | ----------------------------------------------------------------------------------------------- |
-| `@developer` | Building the application toward `DNA.target_structure` in development mode — iterates until MVP |
-| `@expander`  | Adding features beyond MVP — always writes the `ATLAS.json` map first, then builds              |
+| `@developer` | Building the application toward `DNA.target_structure` in development mode — production-ready when all paths exist, conform to descriptions, and DELTA is empty |
+| `@expander`  | Adding features beyond the current target_structure — plans extensions in `tasklist.md` first, then builds |
 
 ### Cross-Brain Operations
 
@@ -110,19 +110,19 @@ Reads the genome files, reads `Extensions/` as guidelines, and builds the comple
 @developer
 ```
 
-Implements every folder and file in `DNA.target_structure`. Iterates until all paths exist and each file does what its description says. Declares MVP when complete.
+Implements every folder and file in `DNA.target_structure`. Iterates until all paths exist and each file does what its description says. The project is production-ready when all target_structure paths exist, pass description conformance, and DELTA.json is empty.
 
 ---
 
-### 2. Extend Beyond MVP
+### 2. Extend Beyond target_structure
 
-Once MVP is declared and `target_structure` files are locked:
+Once the project structure fully matches `DNA.target_structure` and DELTA is empty:
 
 ```
 @expander
 ```
 
-Tell the expander what you want to add. It designs the extension as a map in `.bum/ATLAS.json` first, gets your confirmation, then builds. The map always precedes the territory.
+Tell the expander what you want to add. It plans the extension as an ordered checklist in `tasklist.md`, gets your confirmation, then builds. The plan always precedes implementation.
 
 ---
 
@@ -295,21 +295,21 @@ Written by `epi-genome-architect` at root-brain birth. Propagated to all childre
 }
 ```
 
-### `.bum/ATLAS.json` — Extension Map
+### `.bum/DELTA.json` — Structural Deviation Log
 
-Created at MVP declaration. Updated by `expander` — always before building.
+Created by the developer when a `target_structure` path is structurally unachievable. Pruned by the parent via `rectify-dna`. Production-readiness is blocked while entries remain.
 
 ```json
 {
-	"last_updated": "2026-03-17T00:00:00Z",
-	"extensions": {
-		"src/analytics": {
-			"description": "Post-MVP analytics module.",
-			"children": {
-				"analytics.service.ts": { "description": "..." }
-			}
-		}
-	}
+  "last_updated": "2026-03-17T00:00:00Z",
+  "deviations": {
+    "src/controllers/payment.controller.ts": {
+      "attempted": "src/controllers/payment.controller.ts",
+      "blocker": "Framework enforces flat handler pattern — class-based controllers are not valid.",
+      "built_instead": "src/handlers/payment.handler.ts",
+      "built_instead_description": "Flat async handler achieving the same intent."
+    }
+  }
 }
 ```
 
@@ -321,7 +321,7 @@ Created at MVP declaration. Updated by `expander` — always before building.
 | ------------------------------ | ----------------------------------------------------------------------------------------------- |
 | `.bum/DNA.json`                | Written once by `morphogen`. Never modified.                                                    |
 | `.bum/epi-genome.json`         | Immutable locally. Only updated via `[epi-propagation]` commits from root.                      |
-| `target_structure` files       | Locked after MVP. Pre-commit hook rejects modifications.                                        |
+| `target_structure` files       | Not locked; parent may update `target_structure` via `rectify-dna` prompt.                      |
 | Controlled files in `.github/` | Must match their `epi-genome.json` header spec. Pre-commit hook validates sha256 + frontmatter. |
 
 ---
@@ -365,7 +365,7 @@ brain-template/
 | Goal                        | Command                                                            |
 | --------------------------- | ------------------------------------------------------------------ |
 | Bootstrap a new root brain  | `@epi-genome-architect` → `@morphogen` → `@surgeon` → `@developer` |
-| Extend beyond MVP           | `@expander`                                                        |
+| Extend beyond target_structure | `@expander`                                                     |
 | Spawn a child brain         | `@replicator`                                                      |
 | Update lifecycle/mode/goal  | `@polymerase`                                                      |
 | Merge a finished task brain | `@merger <child-name>`                                             |

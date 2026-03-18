@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "type": "command",
+        "command": ".github/hooks/scripts/preprocess-prompt.sh",
+        "timeout": 5
+      }
+    ]
+  }
+}

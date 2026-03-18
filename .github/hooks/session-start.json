@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": ".github/hooks/scripts/inject-brain-state.sh",
+        "timeout": 5
+      }
+    ]
+  }
+}

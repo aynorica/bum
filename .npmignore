@@ -1,0 +1,9 @@
+.bum/
+.github/
+.git/
+Repositories/
+Parent/
+plan.md
+tasklist.md
+BUM.md
+node_modules/

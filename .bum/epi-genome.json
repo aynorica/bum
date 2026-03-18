@@ -1,115 +1,404 @@
 {
-	"schema_version": 1,
-	"propagated_at": "2026-03-17T00:00:00Z",
-	"controlled_files": [
-		{
-			"header": {
-				"description": "Brain model auditor and orchestration guide for BUM (Biological Universe Makers) brains. Use when: auditing, diagnosing, or improving the .github/ brain model; identifying which BUM agent to invoke for a given task; reviewing brain model health after changes; debugging broken agent delegation chains or missing skills. Does NOT bootstrap or write genome files — delegates all genome and brain model creation to specialist agents.",
-				"tools": ["read", "search", "agent", "todo"]
-			},
-			"path": ".github/agents/brain-architect.agent.md",
-			"sha256": "4dbd7ec02fb108279468fc67ede0795e6346f755fec746a5bc579221e59adeff"
-		},
-		{
-			"header": {
-				"description": "Use when: pulling developed capabilities from a child brain up to the parent; a child's RNA.capabilities.developed is non-empty and parent wants to absorb qualifying capabilities; called by merger or standalone after verifying child work. Sub-agent only.",
-				"tools": ["read", "edit", "search", "todo"],
-				"user-invocable": false
-			},
-			"path": ".github/agents/absorber.agent.md",
-			"sha256": "c8b9de5643e922e7f3f92d2da383a6cce2c19d0cae650d7493b33e8284d8a428"
-		},
-		{
-			"header": {
-				"description": "Use when: building the application toward DNA.target_structure in development mode; filling gaps in the project file/folder structure; implementing files that fulfill their target_structure descriptions; iterating until MVP is achieved. Only runs in development mode with active lifecycle. Declares MVP when every target_structure path exists and passes description-conformance.",
-				"tools": ["read", "edit", "search", "execute", "agent", "todo"]
-			},
-			"path": ".github/agents/developer.agent.md",
-			"sha256": "ff8e2d85857e0fc58d8a4a98ad1d0705105d972f0fee8a7496c11a9483a7c9a5"
-		},
-		{
-			"header": {
-				"description": "Use when: initializing a brand-new root BUM brain with no parent; designing the epi-genome (system-wide physical constants) of a new multiverse; deciding which brain model files should be controlled and propagated to all children. Brainstorms controlled_files with the user and writes .bum/epi-genome.json. Only valid for gen-0 root brains with no .bum/ folder.",
-				"tools": ["read", "edit", "search", "execute", "agent", "todo"]
-			},
-			"path": ".github/agents/epi-genome-architect.agent.md",
-			"sha256": "524f5cf2967ed2024ca4f37cfd837041f84ce4faa931d2cb9c4f6a3086223385"
-		},
-		{
-			"header": {
-				"description": "Use when: extending the application beyond MVP (beyond DNA.target_structure); adding new features, modules, or files post-MVP; growing the universe beyond its minimum viable form. ALWAYS writes ATLAS.json map before implementing — the map precedes the territory. Only runs post-MVP in development mode. Never touches target_structure-locked files.",
-				"tools": ["read", "edit", "search", "execute", "todo"]
-			},
-			"path": ".github/agents/expander.agent.md",
-			"sha256": "7a3d3347c15facb524f9e2c9abd0ee5331b9b44cc7d1d65b48bf273496e11468"
-		},
-		{
-			"header": {
-				"description": "Use when: absorbing brain model improvements from a child back into the parent; diffing a child's .github/ against this brain's .github/ to find upgrades; called by merger or standalone after verifying child work. Reads child brain model as plain files from Repositories/ — no dispatch needed. Sub-agent only.",
-				"tools": ["read", "edit", "search", "todo"],
-				"user-invocable": false
-			},
-			"path": ".github/agents/integrator.agent.md",
-			"sha256": "454d341217b65a83959bf70c7b018b72a29ac0f57a7280d6130daaa2c6594a66"
-		},
-		{
-			"header": {
-				"description": "Use when: merging a completed task brain back into this parent; a child task brain has reached apoptosis and must be absorbed and deleted. Orchestrates integrator, absorber, git merge, and repo deletion. Refuses to run on service brains or brains not in apoptosis lifecycle.",
-				"tools": ["read", "edit", "search", "execute", "agent", "todo"]
-			},
-			"path": ".github/agents/merger.agent.md",
-			"sha256": "585e2f3f8ca0cf66b551651a3bc0ddf7897ece4885231029f7e6910b2c8fe088"
-		},
-		{
-			"header": {
-				"description": "Use when: writing DNA.json for a new brain (design mode — empty workspace); reverse-engineering DNA.json from an existing codebase; establishing the target_structure blueprint and identity fields for any brain. Runs exactly once per brain — DNA.json is immutable after morphogen writes it. Named after developmental morphogens that establish positional identity in biological embryogenesis.",
-				"tools": ["read", "edit", "search", "todo"]
-			},
-			"path": ".github/agents/morphogen.agent.md",
-			"sha256": "0dc1852f0c7754e22a13b4e32fa446f9debe12581d252e1649c12fe639025858"
-		},
-		{
-			"header": {
-				"description": "Use when: initializing RNA.json for a new brain; updating lifecycle state (active/dormant/apoptosis/retired); transitioning mode (development/production); updating deployment status or goal; syncing capabilities after new .github/ files are created; pruning developed capabilities after parent absorb. The RNA writer — named after RNA Polymerase, the enzyme that transcribes DNA into live cellular state.",
-				"tools": ["read", "edit", "search", "execute"]
-			},
-			"path": ".github/agents/polymerase.agent.md",
-			"sha256": "bb3f5352840dde6c3a4bc9e706e09d3703f268b8a98db3a68c89c6e1e7a9bb60"
-		},
-		{
-			"header": {
-				"description": "Use when: propagating epi-genome controlled file updates to all child brains; pushing a new or updated controlled_file entry out to the entire multiverse subtree; syncing all children's .bum/epi-genome.json to match the root's. Commits use [epi-propagation] tag — the only whitelisted way to overwrite controlled files.",
-				"tools": ["read", "edit", "search", "execute", "todo"]
-			},
-			"path": ".github/agents/propagator.agent.md",
-			"sha256": "26e25865ce1994653e69e343771b73e05962e4c4c42547d8933f1b35c661778f"
-		},
-		{
-			"header": {
-				"description": "Use when: pushing a newly absorbed capability from this brain down to sibling children; inoculating children with a skill or agent that was just absorbed from another child. Sub-agent only — triggered by parent after absorb completes.",
-				"tools": ["read", "edit", "search", "execute", "todo"],
-				"user-invocable": false
-			},
-			"path": ".github/agents/pusher.agent.md",
-			"sha256": "3adce2a58a7f03efe323a5cb0ee3727aabf2f3fa27df7d665cb663060da3b935"
-		},
-		{
-			"header": {
-				"description": "Use when: spawning a new child brain from this one; forking this repository to create a child service or task brain; adding a new node to the multiverse topology. Creates a fork, initializes the child's DNA.json, clones into Repositories/, and updates epi-genome.children. Requires gh CLI.",
-				"tools": ["read", "edit", "search", "execute", "agent", "todo"]
-			},
-			"path": ".github/agents/replicator.agent.md",
-			"sha256": "cb1efff623840f33457b043f6df1dd3762da32bf1b64bcdc26390b38116f4647"
-		},
-		{
-			"header": {
-				"description": "Use when: building or repairing the .github/ brain model layer; resolving semantic epi-genome entries (path: null) by generating the required files; fixing frontmatter mismatches in controlled files; bootstrapping the minimum viable brain model after DNA and RNA exist; auditing the brain model for gaps or drift. Implements with surgical precision — reads Extensions/ as mandatory guidelines, reads genome files for spec, then builds exactly what is needed.",
-				"tools": ["read", "edit", "search", "execute", "agent", "todo"]
-			},
-			"path": ".github/agents/surgeon.agent.md",
-			"sha256": "73d14efaca7c4dde9defadb4c02de3f6e7ac419971e50093f0d01706bf9fc1c0"
-		}
-	],
-	"children": [],
-	"parent": null
+  "schema_version": 1,
+  "propagated_at": "2026-03-18T12:00:00Z",
+  "controlled_files": [
+    {
+      "header": {
+        "description": "Use when: any BUM brain task — the default orchestrator and single entry point. Assesses brain state, plans next steps, dispatches specialist agents, and verifies results in a progressive loop. Handles initialization, development, auditing, replication, and all cross-brain operations by delegating to the right specialist. Escalates to the user only for human blockers."
+      },
+      "path": ".github/agents/brain-architect.agent.md",
+      "sha256": "3e02d3d82b973fc41c790597ba7d8a0f3d3494da49694da18f14f40867ad621a"
+    },
+    {
+      "header": {
+        "description": "Use when: building the application toward DNA.target_structure in development mode; filling gaps in the project file/folder structure; implementing files that fulfill their target_structure descriptions; iterating until the project structure fully matches DNA.target_structure with no open DELTA entries. Only runs in development mode with active lifecycle.",
+        "tools": ["read", "edit", "search", "execute", "agent", "todo"]
+      },
+      "path": ".github/agents/developer.agent.md",
+      "sha256": "d79912edcf3a95edcbae8ee4e243c6f228e61455e094de5b8a9a9645276f8939"
+    },
+    {
+      "header": {
+        "description": "Use when: extending the application beyond the initial target_structure (beyond DNA.target_structure); adding new features, modules, or files beyond the initial target_structure; growing the universe beyond its initially expressed form. ALWAYS writes extension plan to tasklist.md before implementing — the map precedes the territory. Only runs when target_structure is fully expressed on disk and DELTA is empty, in development mode. Does not modify existing target_structure paths — only creates net-new files and folders not already in target_structure.",
+        "tools": ["read", "edit", "search", "execute", "todo"]
+      },
+      "path": ".github/agents/expander.agent.md",
+      "sha256": "c8ecbb754f9d51cf36a296cccd01b23474cf68168803dc976401847ecdcea4c7"
+    },
+    {
+      "header": {
+        "description": "Use when: writing DNA.json for a new brain (design mode — empty workspace); reverse-engineering DNA.json from an existing codebase; establishing the target_structure blueprint and identity fields for any brain. Runs exactly once per brain — DNA.json is immutable after morphogen writes it. Named after developmental morphogens that establish positional identity in biological embryogenesis.",
+        "tools": ["read", "edit", "search", "todo"]
+      },
+      "path": ".github/agents/morphogen.agent.md",
+      "sha256": "71f2eea3225472dabb515cc4d932058bf834da4ca4f9c6643298b2d80af3e864"
+    },
+    {
+      "header": {
+        "description": "Use when: building or repairing the .github/ brain model layer; resolving semantic epi-genome entries (path: null) by generating the required files; fixing frontmatter mismatches in controlled files; bootstrapping the minimum viable brain model after DNA and RNA exist; auditing the brain model for gaps or drift. Implements with surgical precision — reads brain-generation skill as mandatory guidelines, reads genome files for spec, then builds exactly what is needed.",
+        "tools": ["read", "edit", "search", "execute", "agent", "todo"]
+      },
+      "path": ".github/agents/surgeon.agent.md",
+      "sha256": "57d02b444a1a083e128161f8889ebe165384afc5189d8b00fe429e9e0a439b15"
+    },
+    {
+      "header": {
+        "description": ".github/copilot-instructions.md"
+      },
+      "path": ".github/copilot-instructions.md",
+      "sha256": "9a797d2322c75e8c205af5a55506a1dcd8990fcaadc0eb4b91dc91e2a0bed6ae"
+    },
+    {
+      "header": {
+        "description": ".github/hooks/post-tool-use.json"
+      },
+      "path": ".github/hooks/post-tool-use.json",
+      "sha256": "e8d96b5d720dab5809751ab5326a415845f0c251f26e92654c9216380e4216af"
+    },
+    {
+      "header": {
+        "description": ".github/hooks/pre-tool-use.json"
+      },
+      "path": ".github/hooks/pre-tool-use.json",
+      "sha256": "ab0bd09b5db4a79d17e3516c6e0413458a685874d71aed331ad82f35e6d29b5a"
+    },
+    {
+      "header": {
+        "description": ".github/hooks/scripts/guard-genome.sh"
+      },
+      "path": ".github/hooks/scripts/guard-genome.sh",
+      "sha256": "5345e8f3817e8c001c26dc1b1d9dc66141981b02b47553200a1f563d2800cf7a"
+    },
+    {
+      "header": {
+        "description": ".github/hooks/scripts/inject-brain-state.sh"
+      },
+      "path": ".github/hooks/scripts/inject-brain-state.sh",
+      "sha256": "ff6fff97c30e53011b6d25b074058f7fcb978d4ac84f8b0c72f7d7875002ae08"
+    },
+    {
+      "header": {
+        "description": ".github/hooks/scripts/persist-session.sh"
+      },
+      "path": ".github/hooks/scripts/persist-session.sh",
+      "sha256": "8e906a2d0eecc939c95b5af8ce1f5b61aa484c7c29c17793bb8a69ee89d7164b"
+    },
+    {
+      "header": {
+        "description": ".github/hooks/scripts/preprocess-prompt.sh"
+      },
+      "path": ".github/hooks/scripts/preprocess-prompt.sh",
+      "sha256": "b8a209229d7ade34ff8fa5e49398cfe7f20d940fe92091152771776ab32a4dc9"
+    },
+    {
+      "header": {
+        "description": ".github/hooks/scripts/sync-atlas.sh"
+      },
+      "path": ".github/hooks/scripts/sync-atlas.sh",
+      "sha256": "f9de95b8a45345873e2309f54e7faa79d84109503930afff5dafbf69cfbb9025"
+    },
+    {
+      "header": {
+        "description": ".github/hooks/session-start.json"
+      },
+      "path": ".github/hooks/session-start.json",
+      "sha256": "7fd51b3eb4d12f8f128e99a7f9e661bb1d7f5f88dbb2e47ae6b35026f261ec05"
+    },
+    {
+      "header": {
+        "description": ".github/hooks/stop.json"
+      },
+      "path": ".github/hooks/stop.json",
+      "sha256": "6c2c18a57ce74985129267640a077371b547fc2bfbd7e27d537ee4c371c4e758"
+    },
+    {
+      "header": {
+        "description": ".github/hooks/user-prompt-submit.json"
+      },
+      "path": ".github/hooks/user-prompt-submit.json",
+      "sha256": "d1ed45c5881d8c18226fb7ba2b1abdbd46a4b019e90357a0e46737678dced94c"
+    },
+    {
+      "header": {
+        "applyTo": "**"
+      },
+      "path": ".github/instructions/safety-rails.instructions.md",
+      "sha256": "4c86c8107092569f33977032d40c92c1de476704bfe7c12b1c0400bbec551ce3"
+    },
+    {
+      "header": {
+        "description": "Harvest capabilities from a child brain into the parent and inoculate siblings. Use when: a child's RNA.capabilities.developed is non-empty and the parent wants to absorb improvements; after verifying child work independently of a full merge. Runs brain model diff (integrator phase), capability absorption (absorber phase), and sibling inoculation (pusher phase) in sequence.",
+        "name": "harvest-child",
+        "argument-hint": "Child brain name to harvest (e.g. brain-payments-service)",
+        "agent": "agent",
+        "tools": ["read", "edit", "search", "execute", "todo"]
+      },
+      "path": ".github/prompts/harvest-child.prompt.md",
+      "sha256": "c86bf49dd0a5cd7547834146aadf1f21ec0aeec057d57ab90066f2497dd8b611"
+    },
+    {
+      "header": {
+        "description": "Initialize epi-genome.json for a brand-new root BUM brain (gen-0 only). Brainstorms controlled_files with the user and writes .bum/epi-genome.json. Only valid when no .bum/epi-genome.json exists.",
+        "name": "init-epi-genome",
+        "argument-hint": "Initialize epi-genome for new root brain",
+        "agent": "agent",
+        "tools": ["read", "edit", "search", "execute", "agent", "todo"]
+      },
+      "path": ".github/prompts/init-epi-genome.prompt.md",
+      "sha256": "acd3ce6a013685baf1901b0431b17b5c1eb13108f91445306ab4a7c19679197f"
+    },
+    {
+      "header": {
+        "description": "Merge a completed task brain back into this parent. Use when: a child task brain has reached apoptosis and must be absorbed and deleted. Runs integration, capability absorption, git merge, and repo deletion in sequence. Refuses to run on service brains or brains not in apoptosis lifecycle.",
+        "name": "merge-brain",
+        "argument-hint": "Child task brain name to merge (must have lifecycle: apoptosis in RNA.json)",
+        "agent": "agent",
+        "tools": ["read", "edit", "search", "execute", "todo"]
+      },
+      "path": ".github/prompts/merge-brain.prompt.md",
+      "sha256": "828f93a3da1cea7c8c67565f3dd34339fcd5cb6c15887a7d76a4a44ef2e75cd0"
+    },
+    {
+      "header": {
+        "description": "Propagate epi-genome controlled file updates to all child brains, or rebuild epi-genome.json from current .github/ state (gen-0 only). Use when: pushing a new or updated controlled_file entry out to the entire multiverse subtree; syncing all children's .bum/epi-genome.json to match the root's; rebuilding the root epi-genome after brain model changes. Commits use [epi-propagation] tag — the only whitelisted way to overwrite controlled files.",
+        "name": "propagate-epi-genome",
+        "argument-hint": "Propagate to children (optional: child name) | rebuild (gen-0: rebuild epi-genome from current .github/ state)",
+        "agent": "agent",
+        "tools": ["read", "edit", "search", "execute", "todo"]
+      },
+      "path": ".github/prompts/propagate-epi-genome.prompt.md",
+      "sha256": "4ee2ffea4bb481d637cd728465a57f72cf83f36fb284535c51a42479fd7d12c6"
+    },
+    {
+      "header": {
+        "description": "Publish the BUM npm package to the npm registry. Use when: releasing a new version after brain model changes; bumping version; tagging a release. Handles version bump, changelog entry, git tag, and npm publish in sequence.",
+        "name": "publish-npm",
+        "argument-hint": "Version bump type: patch | minor | major (default: patch)",
+        "agent": "agent",
+        "tools": ["read", "edit", "search", "execute", "todo"]
+      },
+      "path": ".github/prompts/publish-npm.prompt.md",
+      "sha256": "866f541ed70b7324980fbd82936f4ac4b46a36bdabf36cb5b806e9bfec2cc077"
+    },
+    {
+      "header": {
+        "description": "Parent reviews a child brain's DELTA.json, ratifies genuine structural deviations into the child's DNA.target_structure, rejects achievable deviations back to the child's tasklist, and restores the child to development mode.",
+        "argument-hint": "Path to the child brain's local clone, e.g. Repositories/child-name/"
+      },
+      "path": ".github/prompts/rectify-dna.prompt.md",
+      "sha256": "e533ba5d78bade2cdff79f9d0ebafd7e3a3dc01b35a7174e443ed15c20b9484a"
+    },
+    {
+      "header": {
+        "description": "Spawn a new child brain from this one. Use when: forking this repository to create a child service or task brain; adding a new node to the multiverse topology. Creates a fork, initializes child DNA.json, clones into Repositories/, and updates epi-genome.children. Requires gh CLI.",
+        "name": "replicate-brain",
+        "argument-hint": "Child name, birth_goal, type (service|task), GitHub URL (if not in DNA.json)",
+        "agent": "agent",
+        "tools": ["read", "edit", "search", "execute", "agent", "todo"]
+      },
+      "path": ".github/prompts/replicate-brain.prompt.md",
+      "sha256": "109e9800757388b7e37d2a4c3647dfe9ad0f333b4560c8edca958f67a05c50cf"
+    },
+    {
+      "header": {
+        "description": "Write or update RNA.json — the brain's live runtime state. Use when: initializing RNA.json for a new brain (Mode A); updating lifecycle state or mode (Mode B); updating the working goal (Mode C); updating deployment status (Mode D); syncing capabilities after new .github/ files are created (Mode E); pruning developed capabilities after parent absorb (Mode F).",
+        "name": "update-rna",
+        "argument-hint": "Mode A (init) | B (lifecycle/mode: <value>) | C (goal: <text>) | D (deployment: <status>) | E (capabilities sync: <file-path>) | F (prune: <capability-names>)",
+        "agent": "agent",
+        "tools": ["read", "edit", "search", "execute"]
+      },
+      "path": ".github/prompts/update-rna.prompt.md",
+      "sha256": "a0f39432691f92f2bcb03e47a0d9b9c533857f72895822e6e8b527ecee82f62e"
+    },
+    {
+      "header": {
+        "description": ".github/skills/brain-audit/references/diagnosis-categories.md"
+      },
+      "path": ".github/skills/brain-audit/references/diagnosis-categories.md",
+      "sha256": "515cbfcbc7883688cf168b42ec3f4e485ac88afda46e0b79e224e04aacacf5e4"
+    },
+    {
+      "header": {
+        "description": ".github/skills/brain-audit/scripts/audit-inventory.sh"
+      },
+      "path": ".github/skills/brain-audit/scripts/audit-inventory.sh",
+      "sha256": "6f233560090ceb43c4dc8d74bfd19b8d3ea7332fb7c433c445b18af451845204"
+    },
+    {
+      "header": {
+        "name": "brain-audit",
+        "description": "Use when: auditing or diagnosing the .github/ brain model for defects, gaps, or anti-patterns; asked to 'reflect', 'audit', 'diagnose', or 'improve' the brain model; preparing a diagnosis report before dispatching surgeon for fixes."
+      },
+      "path": ".github/skills/brain-audit/SKILL.md",
+      "sha256": "f226bb5679080909b179c377b5b794000a0007e30bb8bfe9838b91e6280c8761"
+    },
+    {
+      "header": {
+        "description": ".github/skills/brain-generation/references/agents.md"
+      },
+      "path": ".github/skills/brain-generation/references/agents.md",
+      "sha256": "5935a348117ad1c4213cf9b262b969b8a731ea08ceebd948af46c5e9d737244c"
+    },
+    {
+      "header": {
+        "description": ".github/skills/brain-generation/references/hooks.md"
+      },
+      "path": ".github/skills/brain-generation/references/hooks.md",
+      "sha256": "56b2937fb5046a86529d220224ab4b83fc99d0bf9febcb59ebe2b85f7ce4f018"
+    },
+    {
+      "header": {
+        "description": ".github/skills/brain-generation/references/instructions.md"
+      },
+      "path": ".github/skills/brain-generation/references/instructions.md",
+      "sha256": "1f42fab9d9db36df06664fe24bab360d40572a53460f0dbbdbc0c5212bcb828d"
+    },
+    {
+      "header": {
+        "description": ".github/skills/brain-generation/references/prompts.md"
+      },
+      "path": ".github/skills/brain-generation/references/prompts.md",
+      "sha256": "b5f654fcb09c9518a152297416addeb5f741864b93a2d0dedbbcb56cd38e2076"
+    },
+    {
+      "header": {
+        "description": ".github/skills/brain-generation/references/skills.md"
+      },
+      "path": ".github/skills/brain-generation/references/skills.md",
+      "sha256": "4be012cb105dd9a56d5fb3df68811296b528a4a6f018df8d3dc284a65aee29a1"
+    },
+    {
+      "header": {
+        "description": ".github/skills/brain-generation/references/workspace-instructions.md"
+      },
+      "path": ".github/skills/brain-generation/references/workspace-instructions.md",
+      "sha256": "d6f59777726253b00c78359be8220de94e4131890eacfb8b71b55d92406601cd"
+    },
+    {
+      "header": {
+        "name": "brain-generation",
+        "description": "Generate, update, and maintain BUM brain model files (.github/ folder). Use when: initializing a brain, creating agents/skills/instructions/prompts/hooks, bootstrapping workspace instructions, setting up projects, or performing any brain model operation. Covers all VS Code agent customization primitives within the BUM ecosystem."
+      },
+      "path": ".github/skills/brain-generation/SKILL.md",
+      "sha256": "a57b6ea3e20789b6e975473cd2637d1def26ddecb7132f54062220a652e05659"
+    },
+    {
+      "header": {
+        "description": ".github/skills/cross-brain-ops/references/commit-conventions.md"
+      },
+      "path": ".github/skills/cross-brain-ops/references/commit-conventions.md",
+      "sha256": "570a229dcffb2841486777d6e34c8f5e663ab478cfa243aa0198925e5fc6a3af"
+    },
+    {
+      "header": {
+        "description": ".github/skills/cross-brain-ops/references/report-template.md"
+      },
+      "path": ".github/skills/cross-brain-ops/references/report-template.md",
+      "sha256": "50f3946414422ce610cef74217f3a333bf10aa2b1977778d31cae277202a6308"
+    },
+    {
+      "header": {
+        "description": ".github/skills/cross-brain-ops/scripts/push-child.sh"
+      },
+      "path": ".github/skills/cross-brain-ops/scripts/push-child.sh",
+      "sha256": "110294377a0377eafb41f3d4ed2b884ea124ff1f3256ee31bfd1d366a875e67e"
+    },
+    {
+      "header": {
+        "description": ".github/skills/cross-brain-ops/scripts/sync-child.sh"
+      },
+      "path": ".github/skills/cross-brain-ops/scripts/sync-child.sh",
+      "sha256": "bf52355a3738c5b34695c36c9ee434056e972ffaec468555144be83ca2f7c527"
+    },
+    {
+      "header": {
+        "name": "cross-brain-ops",
+        "description": "Use when: reading from or writing to child/parent brain repos; running git pull/push on Repositories/; committing changes to child clones; generating cross-brain operation reports. Reference this skill instead of re-explaining the git protocol."
+      },
+      "path": ".github/skills/cross-brain-ops/SKILL.md",
+      "sha256": "3464661811a0ed6752b00a1cf695f4a7c3bb30d18a5ee6d783615e1bb8c528e1"
+    },
+    {
+      "header": {
+        "description": ".github/skills/genome-ops/references/schema.md"
+      },
+      "path": ".github/skills/genome-ops/references/schema.md",
+      "sha256": "19ce7ed0423f343a842bc60883530dab90c11271e1c95f5adda999953bbdd24d"
+    },
+    {
+      "header": {
+        "description": ".github/skills/genome-ops/scripts/compute-hash.sh"
+      },
+      "path": ".github/skills/genome-ops/scripts/compute-hash.sh",
+      "sha256": "bda48314749b83742fed76ff44d64f54fda0b5ed483219a3aac5941caefc518e"
+    },
+    {
+      "header": {
+        "description": ".github/skills/genome-ops/scripts/infer-type.sh"
+      },
+      "path": ".github/skills/genome-ops/scripts/infer-type.sh",
+      "sha256": "43914ca2f8c4bb71635c2e53e298368efd5941c51677d9f5e2cfe82d7e4d5c35"
+    },
+    {
+      "header": {
+        "name": "genome-ops",
+        "description": "Use when: reading or validating .bum/ genome files (DNA, RNA, epi-genome, DELTA); checking guard conditions (mode, lifecycle, file existence); inferring controlled file type from header fields; computing SHA256 hashes; understanding capability entry shape. Reference this skill instead of re-explaining genome schemas."
+      },
+      "path": ".github/skills/genome-ops/SKILL.md",
+      "sha256": "850d308af6c53c5164659804d19296ef95349703d0a8139d567844eec57ac8f2"
+    },
+    {
+      "header": {
+        "description": ".github/skills/lifecycle-rules/references/domain-boundaries.md"
+      },
+      "path": ".github/skills/lifecycle-rules/references/domain-boundaries.md",
+      "sha256": "c50809b81acdeef2b5c315992fde7a2a7a9e16871623ed069ae75fd2e8aaf2a0"
+    },
+    {
+      "header": {
+        "description": ".github/skills/lifecycle-rules/references/lifecycle-states.md"
+      },
+      "path": ".github/skills/lifecycle-rules/references/lifecycle-states.md",
+      "sha256": "e9228b1a5a0376b808480e5d04888fe6fb8fcde428cfca7a9c4575ec290ca840"
+    },
+    {
+      "header": {
+        "name": "lifecycle-rules",
+        "description": "Use when: validating lifecycle state transitions; checking mode transition authorization; understanding which agent owns which files/paths; enforcing domain boundaries. Reference this skill instead of re-explaining lifecycle tables."
+      },
+      "path": ".github/skills/lifecycle-rules/SKILL.md",
+      "sha256": "e15e64a6c595aa89a244e35c6de858b71565d35401457804f302916b58511bf6"
+    },
+    {
+      "header": {
+        "description": ".github/skills/target-structure-ops/references/schema.md"
+      },
+      "path": ".github/skills/target-structure-ops/references/schema.md",
+      "sha256": "f814a788b93706e4eb058c40624f5dab553da10cc74c170b6cc2380d2e685128"
+    },
+    {
+      "header": {
+        "description": ".github/skills/target-structure-ops/scripts/conformance-check.sh"
+      },
+      "path": ".github/skills/target-structure-ops/scripts/conformance-check.sh",
+      "sha256": "c60e153ef0ac38bcd51f31f92423968bf790bb589e1d311b41bac435569c08cd"
+    },
+    {
+      "header": {
+        "description": ".github/skills/target-structure-ops/scripts/gap-map.sh"
+      },
+      "path": ".github/skills/target-structure-ops/scripts/gap-map.sh",
+      "sha256": "901891f2ba68914b4385d91e3535e6a7e30f58e9c4d55269096c588ff4368a92"
+    },
+    {
+      "header": {
+        "name": "target-structure-ops",
+        "description": "Use when: designing or validating a target_structure blueprint; building a gap map of missing paths; running description-conformance checks; applying the Structural Integrity Principle. Reference this skill instead of re-explaining schemas and algorithms."
+      },
+      "path": ".github/skills/target-structure-ops/SKILL.md",
+      "sha256": "acf034b81d408e326d5622d4b428bd487990b3d00b7ea37538c12bfdf1d37fac"
+    }
+  ],
+  "children": [],
+  "parent": null
 }

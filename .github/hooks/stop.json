@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": ".github/hooks/scripts/persist-session.sh",
+        "timeout": 5
+      }
+    ]
+  }
+}
