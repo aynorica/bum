@@ -1,10 +1,10 @@
 {
-  "name": "bum",
+  "name": "@aynorica/bum",
   "version": "0.1.0",
   "type": "module",
   "description": "Brain Update Manager — install and update VS Code Copilot brain models",
   "bin": {
-    "bum": "./bin/bum.js"
+    "bum": "bin/bum.js"
   },
   "dependencies": {
     "commander": "^12.0.0"
@@ -16,6 +16,11 @@
   "engines": {
     "node": ">=18"
   },
-  "keywords": ["copilot", "brain", "bum", "vscode"],
+  "keywords": [
+    "copilot",
+    "brain",
+    "bum",
+    "vscode"
+  ],
   "license": "MIT"
 }
